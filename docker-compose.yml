@@ -1,0 +1,11 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENVIRONMENT: local
+      LOG_LEVEL: DEBUG
+    read_only: true
+    tmpfs:
+      - /tmp
