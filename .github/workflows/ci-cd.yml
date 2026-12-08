@@ -21,7 +21,7 @@ jobs:
       matrix:
         python: ["3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
@@ -53,7 +53,7 @@ jobs:
     outputs:
       tag: ${{ steps.vars.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - id: vars
         run: echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
@@ -152,7 +152,7 @@ jobs:
         if: env.GITOPS_TOKEN == ''
         run: echo "::notice::Set the GITOPS_TOKEN secret to enable automatic promotion to k8s-argocd-gitops"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.GITOPS_TOKEN != ''
         with:
           repository: sudhi4devops/k8s-argocd-gitops
