@@ -49,6 +49,7 @@ flowchart LR
 | POST | `/orders` | Create an order |
 | GET | `/orders`, `/orders/{id}` | List / get orders |
 | POST | `/orders/{id}/ship` · `/cancel` | Change status (409 if not pending) |
+| DELETE | `/orders/{id}` | Delete a pending order (204; 409 if shipped/cancelled, 404 if unknown) |
 
 ## Run locally
 
