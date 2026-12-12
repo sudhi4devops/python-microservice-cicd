@@ -42,3 +42,11 @@ class OrderStore:
             updated = order.model_copy(update={"status": status})
             self._orders[order_id] = updated
             return updated
+
+    def delete(self, order_id: UUID) -> None:
+        """Remove an order. Only pending orders can be deleted."""
+        with self._lock:
+            order = self.get(order_id)
+            if order.status != OrderStatus.PENDING:
+                raise InvalidTransition(f"cannot delete an order that is {order.status}")
+            del self._orders[order_id]

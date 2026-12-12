@@ -65,5 +65,26 @@ def test_unknown_action_and_missing_order(client):
     assert client.post(f"/orders/{missing}/ship").status_code == 404
 
 
+def test_delete_pending_order(client):
+    order_id = create(client).json()["id"]
+    resp = client.delete(f"/orders/{order_id}")
+    assert resp.status_code == 204
+    assert resp.content == b""
+    assert client.get(f"/orders/{order_id}").status_code == 404
+
+
+@pytest.mark.parametrize("action", ["ship", "cancel"])
+def test_delete_non_pending_order_is_conflict(client, action):
+    order_id = create(client).json()["id"]
+    client.post(f"/orders/{order_id}/{action}")
+    assert client.delete(f"/orders/{order_id}").status_code == 409
+    assert client.get(f"/orders/{order_id}").status_code == 200
+
+
+def test_delete_unknown_order(client):
+    missing = "00000000-0000-0000-0000-000000000000"
+    assert client.delete(f"/orders/{missing}").status_code == 404
+
+
 def test_version(client):
     assert "version" in client.get("/version").json()

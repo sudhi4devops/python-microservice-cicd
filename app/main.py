@@ -82,6 +82,18 @@ def get_order(order_id: UUID) -> Order:
         raise HTTPException(status_code=404, detail="order not found") from None
 
 
+@app.delete("/orders/{order_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_order(order_id: UUID) -> Response:
+    try:
+        store.delete(order_id)
+    except OrderNotFound:
+        raise HTTPException(status_code=404, detail="order not found") from None
+    except InvalidTransition as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from None
+    log.info("order deleted id=%s", order_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @app.post("/orders/{order_id}/{action}", response_model=Order)
 def change_status(order_id: UUID, action: str) -> Order:
     transitions = {"ship": OrderStatus.SHIPPED, "cancel": OrderStatus.CANCELLED}
